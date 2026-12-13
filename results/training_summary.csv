@@ -1,0 +1,4 @@
+method,training_steps,last_500_train_mse,train_minutes,generation_seconds,ode_steps,network_evaluations
+Random,10000,0.174991,9.033643,1.830808,100,200
+Hungarian,10000,0.124586,22.640119,1.811772,100,200
+Sinkhorn,10000,0.160837,11.646821,1.796849,100,200
