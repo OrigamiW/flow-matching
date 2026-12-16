@@ -4,16 +4,22 @@ A flow matching model learns how to move a noise sample toward a data point. Wha
 
 ## Two Moons
 
-![Shared Gaussian noise, samples from both models and the target distribution](results/two_moons.png)
+I trained two [PyTorch models](two_moons.py) on 12,000 points with seed 21. One paired noise and data at random. The other used the Hungarian algorithm to minimize the total squared distance within each batch. Each model took 3,500 Adam updates with batches of 128 and a learning rate of 0.002.
 
-The [NumPy run](results/two_moons.csv) used 12,000 synthetic points and seed 21. Each network had three hidden layers of 128 units with SiLU activations. Adam trained each network for 3,500 updates with a batch size of 128 and a learning rate of 0.002. Both models generated samples from the same 1,500 starting points using 120 Euler steps.
+![PyTorch experiment showing starting noise, random pairing, optimal transport and the target distribution](results/two_moons_pytorch.png)
+
+Starting from the same 1,500 noise samples, I integrated each velocity field for 120 Euler steps. Both models recovered the two arcs. In this run, the random pairing model left more points in the gap between them.
+
+### Supplementary NumPy experiment
+
+I repeated the comparison in [NumPy](two_moons_numpy.py) and recorded the distance between paired points during training. The [measurements](results/two_moons.csv) and [sample plot](results/two_moons.png) come from this separate run.
 
 | Pairing | Mean squared pair distance, all updates | Mean training velocity MSE, last 500 steps |
 | --- | ---: | ---: |
 | Random | 3.135972 | 1.070425 |
 | Exact mini-batch optimal transport | 0.474996 | 0.044039 |
 
-Optimal transport reduced the mean squared distance between paired points by 84.9%. Both models recovered the two arcs, with some generated points between them.
+In the NumPy run, optimal transport reduced the mean squared distance between paired points by 84.9%.
 
 ## MNIST
 
@@ -44,11 +50,11 @@ python -m pip install -r requirements.txt
 python -m unittest -v
 ```
 
-**Two Moons** uses NumPy for the figure and table above. The PyTorch script saves trained weights and an animation of the trajectories. Each implementation draws noise from its own random number generator.
+**Two Moons** uses PyTorch for the four-panel figure, trained weights and trajectory animation. The optional NumPy script generates the table measurements and a separate plot. Each implementation draws noise from its own random number generator.
 
 ```sh
-python two_moons_numpy.py
 python two_moons.py
+python two_moons_numpy.py
 ```
 
 **MNIST** reads a [Keras-format](https://keras.io/api/datasets/mnist/) `mnist.npz` with a `uint8` array named `x_train` of shape `(60000, 28, 28)`. The script uses CUDA when available. Add `--steps 10` for a short test run.
